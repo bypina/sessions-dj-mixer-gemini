@@ -14,8 +14,8 @@ import { AudioAnalyser } from './utils/AudioAnalyser';
 
 // Initialize the Gemini API client according to instructions
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-// Use recommended model for real-time audio tasks
-const model = 'gemini-2.5-flash-native-audio-preview-12-2025';
+// Use the specialized Lyria model for real-time music generation
+const model = 'lyria-realtime-exp';
 
 function main() {
   let currentStyle = 'Hip Hop';
@@ -56,7 +56,7 @@ function main() {
     currentStyle = customEvent.detail;
     const newPrompts = buildPromptsForStyle(currentStyle);
     pdjMidi.updatePrompts(newPrompts);
-    liveMusicHelper.setGenre(currentStyle); // Helper uses genre internally, we map style to it
+    liveMusicHelper.setStyle(currentStyle);
     liveMusicHelper.setWeightedPrompts(newPrompts);
   }));
 
@@ -166,7 +166,7 @@ const STYLE_PROMPTS: Record<string, {color: string, text: string}[]> = {
     { color: '#FFFFFF', text: 'Custom Style' },
   ],
   'Drum Machine': [
-    { color: '#FF3D00', text: 'Deep Punchy Kick' },
+    { color: '#FF3D00', text: 'Punchy 808 Kick' },
     { color: '#FFD600', text: 'Crispy Snare' },
     { color: '#00E676', text: 'Tight Closed Hats' },
     { color: '#00B0FF', text: 'Sizzling Open Hats' },
@@ -180,8 +180,8 @@ const STYLE_PROMPTS: Record<string, {color: string, text: string}[]> = {
     { color: '#64DD17', text: 'Deep Tom Toms' },
     { color: '#2979FF', text: 'Pingy Ride Cymbal' },
     { color: '#F50057', text: 'Complex Percussion Loop' },
-    { color: '#1DE9B6', text: 'Sustained Sub Bass Kick' },
-    { color: '#FFFFFF', text: 'Custom Style' },
+    { color: '#1DE9B6', text: 'Sustained Sub Bass' },
+    { color: '#FFFFFF', text: 'Custom Percussion' },
   ],
   'Create': Array(16).fill(null).map((_, i) => ({
     color: '#00F5FF',

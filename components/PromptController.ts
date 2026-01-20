@@ -56,26 +56,48 @@ export class PromptController extends LitElement {
       font-size: 1.8vmin;
       max-width: 17vmin;
       min-width: 2vmin;
-      padding: 0.1em 0.3em;
+      padding: 0.2em 0.5em;
       margin-top: 0.5vmin;
       flex-shrink: 0;
-      border-radius: 0.25vmin;
+      border-radius: 4px;
       text-align: center;
       white-space: pre;
       overflow: hidden;
-      border: none;
+      border: 1px solid transparent;
       outline: none;
       -webkit-font-smoothing: antialiased;
       background: #000;
       color: #fff;
-      transition: opacity 0.3s ease;
+      transition: all 0.3s ease;
+      cursor: text;
       &:not(:focus) {
         text-overflow: ellipsis;
       }
     }
+    #text:focus {
+      border-color: #00F5FF;
+      background: #111;
+      box-shadow: 0 0 8px rgba(0, 245, 255, 0.4);
+    }
     .locked #text {
-      color: #555;
+      color: #666;
       font-style: italic;
+      background: #000;
+    }
+    .locked-label {
+      position: absolute;
+      top: 10%;
+      font-size: 1vmin;
+      font-weight: 900;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .locked .locked-label {
+      opacity: 1;
     }
     :host([filtered]) {
       weight-knob { 
@@ -84,14 +106,6 @@ export class PromptController extends LitElement {
       #text {
         background: #da2000;
         z-index: 1;
-      }
-    }
-    @media only screen and (max-width: 600px) {
-      #text {
-        font-size: 2.3vmin;
-      }
-      weight-knob {
-        width: 60%;
       }
     }
   `;
@@ -103,7 +117,7 @@ export class PromptController extends LitElement {
   @property({ type: Boolean, reflect: true }) filtered = false;
 
   @property({ type: Number }) cc = 0;
-  @property({ type: Number }) channel = 0; // Not currently used
+  @property({ type: Number }) channel = 0;
 
   @property({ type: Boolean }) learnMode = false;
   @property({ type: Boolean }) showCC = false;
@@ -231,10 +245,11 @@ export class PromptController extends LitElement {
       'locked': locked
     });
     return html`<div class=${classes}>
+      <div class="locked-label">Locked</div>
       <weight-knob
         id="weight"
         .value=${locked ? 0 : this.weight}
-        color=${this.filtered || locked ? '#444' : this.color}
+        color=${this.filtered || locked ? '#222' : this.color}
         audioLevel=${this.filtered || locked ? 0 : this.audioLevel}
         ?disabled=${locked}
         @input=${this.updateWeight}></weight-knob>
@@ -248,11 +263,5 @@ export class PromptController extends LitElement {
         ${this.learnMode ? 'Learn' : `CC:${this.cc}`}
       </div>
     </div>`;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'prompt-controller': PromptController;
   }
 }

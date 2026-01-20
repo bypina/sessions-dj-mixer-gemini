@@ -23,7 +23,7 @@ export class LiveMusicHelper extends EventTarget {
   private bufferTime = 2;
   private tempo = 90;
   private key = 'C Minor';
-  private genre = 'Hip Hop';
+  private currentStyle = 'Hip Hop';
 
   public readonly audioContext: AudioContext;
   public extraDestination: AudioNode | null = null;
@@ -54,46 +54,37 @@ export class LiveMusicHelper extends EventTarget {
     this.outputNode = this.audioContext.createGain();
     this.filterNode = this.audioContext.createBiquadFilter();
     this.filterNode.type = 'lowpass';
-    this.filterNode.frequency.value = 20000; // Default wide open
+    this.filterNode.frequency.value = 20000;
 
     // Reverb branch
     this.dryGain = this.audioContext.createGain();
     this.wetGain = this.audioContext.createGain();
     this.reverbNode = this.audioContext.createConvolver();
-    this.reverbNode.buffer = this.createImpulseResponse(2.5, 2.0); // 2.5s decay
-    this.wetGain.gain.value = 0; // Default dry
+    this.reverbNode.buffer = this.createImpulseResponse(2.5, 2.0);
+    this.wetGain.gain.value = 0;
 
     // Echo branch
     this.delayNode = this.audioContext.createDelay(1.0);
-    this.delayNode.delayTime.value = 0.375; // 3/8 delay roughly
+    this.delayNode.delayTime.value = 0.375;
     this.feedbackGain = this.audioContext.createGain();
     this.feedbackGain.gain.value = 0;
     this.echoWetGain = this.audioContext.createGain();
     this.echoWetGain.gain.value = 0;
 
-    // Routing: Output -> Filter
     this.outputNode.connect(this.filterNode);
-    
-    // Main dry path
     this.filterNode.connect(this.dryGain);
-    
-    // Reverb path
     this.filterNode.connect(this.reverbNode);
     this.reverbNode.connect(this.wetGain);
-
-    // Echo path
     this.filterNode.connect(this.delayNode);
     this.delayNode.connect(this.feedbackGain);
-    this.feedbackGain.connect(this.delayNode); // Feedback loop
+    this.feedbackGain.connect(this.delayNode);
     this.delayNode.connect(this.echoWetGain);
 
-    // Combine paths to destination
     this.dryGain.connect(this.audioContext.destination);
     this.wetGain.connect(this.audioContext.destination);
     this.echoWetGain.connect(this.audioContext.destination);
   }
 
-  /** Generates a synthetic impulse response for the reverb. */
   private createImpulseResponse(duration: number, decay: number): AudioBuffer {
     const sampleRate = this.audioContext.sampleRate;
     const length = sampleRate * duration;
@@ -113,7 +104,7 @@ export class LiveMusicHelper extends EventTarget {
   }
 
   private async connect(): Promise<LiveMusicSession> {
-    this.sessionPromise = this.ai.live.music.connect({
+    const promise = this.ai.live.music.connect({
       model: this.model,
       callbacks: {
         onmessage: async (e: LiveMusicServerMessage) => {
@@ -131,16 +122,16 @@ export class LiveMusicHelper extends EventTarget {
         onerror: () => {
           this.connectionError = true;
           this.stop();
-          this.dispatchEvent(new CustomEvent('error', { detail: 'Connection error, please restart audio.' }));
+          this.dispatchEvent(new CustomEvent('error', { detail: 'Network error. Check API key or connection.' }));
         },
         onclose: () => {
           this.connectionError = true;
           this.stop();
-          this.dispatchEvent(new CustomEvent('error', { detail: 'Connection error, please restart audio.' }));
         },
       },
     });
-    return this.sessionPromise;
+    this.sessionPromise = promise;
+    return promise;
   }
 
   private setPlaybackState(state: PlaybackState) {
@@ -162,7 +153,7 @@ export class LiveMusicHelper extends EventTarget {
     if (this.nextStartTime === 0) {
       this.nextStartTime = this.audioContext.currentTime + this.bufferTime;
       setTimeout(() => {
-        this.setPlaybackState('playing');
+        if (this.playbackState === 'loading') this.setPlaybackState('playing');
       }, this.bufferTime * 1000);
     }
     if (this.nextStartTime < this.audioContext.currentTime) {
@@ -177,14 +168,14 @@ export class LiveMusicHelper extends EventTarget {
   public get activePrompts() {
     return Array.from(this.prompts.values())
       .filter((p) => {
-        return !this.filteredPrompts.has(p.text) && p.weight !== 0;
+        return !this.filteredPrompts.has(p.text) && 
+               p.weight !== 0 && 
+               !['Add prompt...', 'Custom Style'].includes(p.text);
       })
   }
 
   public setTempo(bpm: number) {
     this.tempo = bpm;
-    // Optionally update delay time based on BPM here if desired
-    // this.delayNode.delayTime.setTargetAtTime(60 / bpm * 0.75, this.audioContext.currentTime, 0.1);
     this.setWeightedPrompts(this.prompts);
   }
 
@@ -193,27 +184,24 @@ export class LiveMusicHelper extends EventTarget {
     this.setWeightedPrompts(this.prompts);
   }
 
-  public setGenre(genre: string) {
-    this.genre = genre;
+  public setStyle(style: string) {
+    this.currentStyle = style;
     this.setWeightedPrompts(this.prompts);
   }
 
-  /** Sets reverb amount (0 to 1). */
+  public setGenre(genre: string) { this.setStyle(genre); }
+
   public setReverb(amount: number) {
     this.wetGain.gain.setTargetAtTime(amount, this.audioContext.currentTime, 0.1);
     this.dryGain.gain.setTargetAtTime(1 - amount * 0.3, this.audioContext.currentTime, 0.1);
   }
 
-  /** Sets echo amount (0 to 1). */
   public setEcho(amount: number) {
-    // Wet gain and feedback both scale with amount for a "more is more" effect
     this.echoWetGain.gain.setTargetAtTime(amount * 0.6, this.audioContext.currentTime, 0.1);
     this.feedbackGain.gain.setTargetAtTime(amount * 0.7, this.audioContext.currentTime, 0.1);
   }
 
-  /** Sets filter cutoff (0 to 1). */
   public setFilter(amount: number) {
-    // 0 = 200Hz, 1 = 20000Hz (Exponential)
     const freq = 200 * Math.pow(100, amount);
     this.filterNode.frequency.setTargetAtTime(freq, this.audioContext.currentTime, 0.1);
   }
@@ -221,59 +209,57 @@ export class LiveMusicHelper extends EventTarget {
   public readonly setWeightedPrompts = throttle(async (prompts: Map<string, Prompt>) => {
     this.prompts = prompts;
 
-    if (this.activePrompts.length === 0) {
-      this.dispatchEvent(new CustomEvent('error', { detail: 'There needs to be one active prompt to play.' }));
-      this.pause();
-      return;
-    }
-
     if (!this.session) return;
 
     const weightedPrompts = this.activePrompts.map((p) => {
       return {text: p.text, weight: p.weight};
     });
     
-    // Inject master context instructions
-    weightedPrompts.push({ text: `Genre: ${this.genre}`, weight: 1.0 });
+    if (weightedPrompts.length === 0) return;
+
+    weightedPrompts.push({ text: `Style: ${this.currentStyle}`, weight: 1.0 });
     weightedPrompts.push({ text: `${this.tempo} BPM`, weight: 1.0 });
     weightedPrompts.push({ text: `Key: ${this.key}`, weight: 1.0 });
 
     try {
-      await this.session.setWeightedPrompts({
-        weightedPrompts,
-      });
+      await this.session.setWeightedPrompts({ weightedPrompts });
     } catch (e: any) {
       this.dispatchEvent(new CustomEvent('error', { detail: e.message }));
-      this.pause();
     }
   }, 200);
 
   public async play() {
+    if (this.activePrompts.length === 0) {
+      this.dispatchEvent(new CustomEvent('error', { detail: 'Please configure at least one prompt to start.' }));
+      return;
+    }
+
     this.setPlaybackState('loading');
-    this.session = await this.getSession();
-    await this.setWeightedPrompts(this.prompts);
-    this.audioContext.resume();
-    this.session.play();
-    
-    if (this.extraDestination) this.outputNode.connect(this.extraDestination);
-    
-    this.outputNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-    this.outputNode.gain.linearRampToValueAtTime(1, this.audioContext.currentTime + 0.1);
+    try {
+      this.session = await this.getSession();
+      await this.setWeightedPrompts(this.prompts);
+      this.audioContext.resume();
+      this.session.play();
+      
+      if (this.extraDestination) this.outputNode.connect(this.extraDestination);
+      this.outputNode.gain.setValueAtTime(0, this.audioContext.currentTime);
+      this.outputNode.gain.linearRampToValueAtTime(1, this.audioContext.currentTime + 0.1);
+    } catch (err: any) {
+      this.dispatchEvent(new CustomEvent('error', { detail: 'Failed to start session.' }));
+      this.stop();
+    }
   }
 
   public pause() {
     if (this.session) this.session.pause();
     this.setPlaybackState('paused');
-    this.outputNode.gain.setValueAtTime(1, this.audioContext.currentTime);
     this.outputNode.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + 0.1);
     this.nextStartTime = 0;
   }
 
   public stop() {
-    if (this.session) this.session.stop();
+    if (this.session) try { this.session.stop(); } catch(e){}
     this.setPlaybackState('stopped');
-    this.outputNode.gain.setValueAtTime(0, this.audioContext.currentTime);
-    this.outputNode.gain.linearRampToValueAtTime(1, this.audioContext.currentTime + 0.1);
     this.nextStartTime = 0;
     this.session = null;
     this.sessionPromise = null;
@@ -281,14 +267,10 @@ export class LiveMusicHelper extends EventTarget {
 
   public async playPause() {
     switch (this.playbackState) {
-      case 'playing':
-        return this.pause();
+      case 'playing': return this.pause();
       case 'paused':
-      case 'stopped':
-        return this.play();
-      case 'loading':
-        return this.stop();
+      case 'stopped': return this.play();
+      case 'loading': return this.stop();
     }
   }
-
 }
