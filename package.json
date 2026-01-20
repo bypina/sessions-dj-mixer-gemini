@@ -10,15 +10,17 @@
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
-    "lit": "^3.3.0",
     "react": "^19.2.3",
-    "react-native-webview": "^13.16.0",
-    "react-native": "^0.83.1",
+    "react-dom": "^19.2.3",
+    "react-native": "^0.19.13",
+    "react-native-web": "^0.19.13",
+    "lucide-react-native": "^0.460.0",
+    "@miblanchard/react-native-slider": "^2.6.0",
     "react-native-gesture-handler": "^2.30.0",
-    "react-native-reanimated": "^4.2.1",
-    "lucide-react-native": "^0.562.0",
+    "react-native-webview": "^13.16.0",
     "@shopify/react-native-skia": "^2.4.14",
-    "@miblanchard/react-native-slider": "^2.6.0"
+    "react-native-reanimated": "^4.2.1",
+    "lit": "^3.3.2"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
