@@ -1,7 +1,6 @@
-
 import React from 'react';
 import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { Slider } from '@miblanchard/react-native-slider';
+import Slider from '@react-native-community/slider';
 
 const KEY_OPTIONS = [
   'C Minor', 'C# Minor', 'D Minor', 'Eb Minor', 'E Minor', 'F Minor', 
@@ -31,7 +30,12 @@ export default function ControlMixer({
 }: ControlMixerProps) {
   return (
     <View style={styles.container}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView 
+        horizontal 
+        showsHorizontalScrollIndicator={false} 
+        contentContainerStyle={styles.scroll}
+        style={styles.scrollView}
+      >
         <View style={styles.group}>
           <Text style={styles.label}>{Math.round(tempo)} BPM</Text>
           <View style={styles.sliderContainer}>
@@ -39,8 +43,8 @@ export default function ControlMixer({
               value={tempo}
               minimumValue={70}
               maximumValue={160}
-              onValueChange={(v: any) => onTempoChange(v[0])}
-              containerStyle={styles.slider}
+              onValueChange={onTempoChange}
+              style={styles.slider}
               minimumTrackTintColor="#FFD700"
               maximumTrackTintColor="#333"
               thumbTintColor="#FFD700"
@@ -64,8 +68,10 @@ export default function ControlMixer({
           <View style={styles.sliderContainer}>
             <Slider
               value={reverb}
-              onValueChange={(v: any) => onReverbChange(v[0])}
-              containerStyle={styles.slider}
+              minimumValue={0}
+              maximumValue={1}
+              onValueChange={onReverbChange}
+              style={styles.slider}
               minimumTrackTintColor="#00F5FF"
               maximumTrackTintColor="#333"
               thumbTintColor="#00F5FF"
@@ -78,8 +84,10 @@ export default function ControlMixer({
           <View style={styles.sliderContainer}>
             <Slider
               value={echo}
-              onValueChange={(v: any) => onEchoChange(v[0])}
-              containerStyle={styles.slider}
+              minimumValue={0}
+              maximumValue={1}
+              onValueChange={onEchoChange}
+              style={styles.slider}
               minimumTrackTintColor="#8000FF"
               maximumTrackTintColor="#333"
               thumbTintColor="#8000FF"
@@ -92,8 +100,10 @@ export default function ControlMixer({
           <View style={styles.sliderContainer}>
             <Slider
               value={filter}
-              onValueChange={(v: any) => onFilterChange(v[0])}
-              containerStyle={styles.slider}
+              minimumValue={0}
+              maximumValue={1}
+              onValueChange={onFilterChange}
+              style={styles.slider}
               minimumTrackTintColor="#FF2E63"
               maximumTrackTintColor="#333"
               thumbTintColor="#FF2E63"
@@ -108,13 +118,15 @@ export default function ControlMixer({
 const styles = StyleSheet.create({
   container: {
     height: 85,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    borderTopWidth: 1,
-    borderTopColor: '#222',
+    backgroundColor: 'transparent',
+  },
+  scrollView: {
+    backgroundColor: 'transparent',
   },
   scroll: {
     paddingHorizontal: 15,
     alignItems: 'center',
+    backgroundColor: 'transparent',
   },
   group: {
     width: 140,

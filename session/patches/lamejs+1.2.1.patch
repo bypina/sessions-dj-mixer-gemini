@@ -1,0 +1,35 @@
+diff --git a/src/js/Encoder.js b/src/js/Encoder.js
+index 0000000..1111111 100644
+--- a/src/js/Encoder.js
++++ b/src/js/Encoder.js
+@@ -13,7 +13,8 @@ var new_float_n = common.new_float_n;
+ var new_int = common.new_int;
+ var new_int_n = common.new_int_n;
+ var assert = common.assert;
+ 
++var MPEGMode = require('./MPEGMode.js');
+ /**
+  * ENCDELAY The encoder delay.
+  *
+diff --git a/src/js/Lame.js b/src/js/Lame.js
+index 0000000..1111111 100644
+--- a/src/js/Lame.js
++++ b/src/js/Lame.js
+@@ -23,6 +23,7 @@ var BitStream = require('./BitStream.js');
+ var Tables = require('./Tables.js');
+ var Encoder = require('./Encoder.js');
+ 
++var MPEGMode = require('./MPEGMode.js');
+  function Lame() {
+      var self = this;
+      var LAME_MAXALBUMART = (128 * 1024);
+diff --git a/src/js/PsyModel.js b/src/js/PsyModel.js
+index 0000000..1111111 100644
+--- a/src/js/PsyModel.js
++++ b/src/js/PsyModel.js
+@@ -154,4 +154,5 @@ var new_int_n = common.new_int_n;
+ var assert = common.assert;
+ 
++var MPEGMode = require('./MPEGMode.js');
+ var FFT = require("./FFT.js");
+ var Encoder = require("./Encoder.js");

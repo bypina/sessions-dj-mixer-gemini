@@ -1,8 +1,8 @@
-
 {
   "expo": {
-    "name": "Prompt DJ",
-    "slug": "prompt-dj-session",
+    "name": "Session",
+    "slug": "session",
+    "scheme": "session",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,20 +14,41 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.ai.promptdj"
+      "bundleIdentifier": "com.bigbrain.sessions",
+      "infoPlist": {
+        "UIViewControllerBasedStatusBarAppearance": false,
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": ["audio"]
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#111111"
       },
-      "package": "com.ai.promptdj"
+      "package": "com.bigbrain.sessions"
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-router"
-    ]
+      "expo-router",
+      "expo-asset",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "Allow Session to access your microphone for recording.",
+          "cameraPermission": false
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "d379b8bd-0692-4b76-9b7a-a5b115c31465"
+      }
+    }
   }
 }

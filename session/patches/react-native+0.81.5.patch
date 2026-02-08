@@ -1,0 +1,117 @@
+diff --git a/node_modules/react-native/ReactCommon/react/config/ReactNativeConfig.cpp b/node_modules/react-native/ReactCommon/react/config/ReactNativeConfig.cpp
+new file mode 100644
+index 0000000..2e346c3
+--- /dev/null
++++ b/node_modules/react-native/ReactCommon/react/config/ReactNativeConfig.cpp
+@@ -0,0 +1,15 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#include <react/config/ReactNativeConfig.h>
++
++namespace facebook::react {
++
++// Stub implementation for build compatibility.
++// ReactNativeConfig methods have default implementations in the header.
++
++} // namespace facebook::react
+diff --git a/node_modules/react-native/ReactCommon/react/config/ReactNativeConfig.h b/node_modules/react-native/ReactCommon/react/config/ReactNativeConfig.h
+new file mode 100644
+index 0000000..765d97f
+--- /dev/null
++++ b/node_modules/react-native/ReactCommon/react/config/ReactNativeConfig.h
+@@ -0,0 +1,28 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#pragma once
++
++#include <string>
++
++namespace facebook::react {
++
++/**
++ * Stub ReactNativeConfig interface for compatibility.
++ * Used by ContextContainer for dependency injection.
++ */
++struct ReactNativeConfig {
++  virtual ~ReactNativeConfig() = default;
++  virtual bool getBool(const std::string& key) const {
++    return false;
++  }
++  virtual std::string getString(const std::string& key) const {
++    return "";
++  }
++};
++
++} // namespace facebook::react
+diff --git a/node_modules/react-native/ReactCommon/react/nativemodule/core/ReactCommon/TurboModuleBinding.cpp b/node_modules/react-native/ReactCommon/react/nativemodule/core/ReactCommon/TurboModuleBinding.cpp
+index 3ec2194..9c84533 100644
+--- a/node_modules/react-native/ReactCommon/react/nativemodule/core/ReactCommon/TurboModuleBinding.cpp
++++ b/node_modules/react-native/ReactCommon/react/nativemodule/core/ReactCommon/TurboModuleBinding.cpp
+@@ -7,7 +7,7 @@
+ 
+ #include "TurboModuleBinding.h"
+ 
+-#include <ReactCommon/TurboModuleWithJSIBindings.h>
++#include "TurboModuleWithJSIBindings.h"
+ #include <cxxreact/TraceSection.h>
+ #include <react/utils/jsi-utils.h>
+ #include <stdexcept>
+diff --git a/node_modules/react-native/ReactCommon/react/utils/CoreFeatures.cpp b/node_modules/react-native/ReactCommon/react/utils/CoreFeatures.cpp
+new file mode 100644
+index 0000000..90b2941
+--- /dev/null
++++ b/node_modules/react-native/ReactCommon/react/utils/CoreFeatures.cpp
+@@ -0,0 +1,14 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#include <react/utils/CoreFeatures.h>
++
++namespace facebook::react {
++
++// Stub implementation for build compatibility.
++
++} // namespace facebook::react
+diff --git a/node_modules/react-native/ReactCommon/react/utils/CoreFeatures.h b/node_modules/react-native/ReactCommon/react/utils/CoreFeatures.h
+new file mode 100644
+index 0000000..bf7ece8
+--- /dev/null
++++ b/node_modules/react-native/ReactCommon/react/utils/CoreFeatures.h
+@@ -0,0 +1,23 @@
++/*
++ * Copyright (c) Meta Platforms, Inc. and affiliates.
++ *
++ * This source code is licensed under the MIT license found in the
++ * LICENSE file in the root directory of this source tree.
++ */
++
++#pragma once
++
++namespace facebook::react {
++
++/**
++ * Stub for CoreFeatures - compatibility for Pod build.
++ */
++namespace CoreFeatures {
++
++inline bool enabled() {
++  return false;
++}
++
++} // namespace CoreFeatures
++
++} // namespace facebook::react
