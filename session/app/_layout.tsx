@@ -1,7 +1,9 @@
 import React, { useEffect, Component } from 'react';
-import { View, Text, StyleSheet, Alert } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Stack, SplashScreen } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+// TODO: Re-enable RevenueCat with production API key
+// import Purchases, { LOG_LEVEL } from 'react-native-purchases';
 
 // Set to true to confirm Xcode build loads JS from Metro (red screen = working)
 const DEBUG_DARK_SCREEN = false;
@@ -38,13 +40,24 @@ class RootErrorBoundary extends Component<
   }
 }
 
+// TODO: Re-enable RevenueCat with production API key
+// const REVENUECAT_IOS_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY ?? '';
+// const REVENUECAT_ANDROID_API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY ?? '';
+
 export default function RootLayout() {
   useEffect(() => {
-    // Guard: avoid unhandled promise rejection in production (e.g. TestFlight) if hideAsync fails
     SplashScreen.hideAsync().catch(() => {});
-    // Uncomment to confirm JS runs: you should see an alert when layout mounts
-    // Alert.alert('Debug', 'Root layout mounted – React is running');
   }, []);
+
+  // TODO: Re-enable RevenueCat with production API key
+  // useEffect(() => {
+  //   if (__DEV__) Purchases.setLogLevel(LOG_LEVEL.VERBOSE);
+  //   if (Platform.OS === 'ios') {
+  //     Purchases.configure({ apiKey: REVENUECAT_IOS_API_KEY });
+  //   } else if (Platform.OS === 'android') {
+  //     Purchases.configure({ apiKey: REVENUECAT_ANDROID_API_KEY });
+  //   }
+  // }, []);
 
   // Minimal UI to verify the JS bundle loaded and React mounted
   if (DEBUG_DARK_SCREEN) {

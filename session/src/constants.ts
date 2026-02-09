@@ -75,6 +75,10 @@ export const STYLE_PROMPTS: Record<string, {color: string, text: string}[]> = {
   'Create': Array(16).fill(null).map((_, i) => ({
     color: '#00F5FF',
     text: 'Add prompt...'
+  })),
+  'Craft': Array(16).fill(null).map((_, i) => ({
+    color: '#FFD700',
+    text: 'Add prompt...'
   }))
 };
 

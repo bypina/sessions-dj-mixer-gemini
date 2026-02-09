@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { StyleSheet, View, FlatList } from 'react-native';
+import { StyleSheet, View, ScrollView } from 'react-native';
 import PromptController from './PromptController';
 import { Prompt } from '../types';
 
@@ -14,7 +14,11 @@ export default function PromptGrid({ prompts, audioLevel, onPromptChange }: Prom
   const data = Array.from(prompts.values());
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
       {data.map((item) => (
         <PromptController
           key={item.promptId}
@@ -24,16 +28,20 @@ export default function PromptGrid({ prompts, audioLevel, onPromptChange }: Prom
           onTextChange={(text) => onPromptChange(item.promptId, item.weight, text)}
         />
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
   container: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignContent: 'flex-start',
     padding: 4,
-  }
+    paddingBottom: 20
+  },
 });

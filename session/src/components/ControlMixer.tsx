@@ -117,7 +117,7 @@ export default function ControlMixer({
 
 const styles = StyleSheet.create({
   container: {
-    height: 85,
+    height: 65,
     backgroundColor: 'transparent',
   },
   scrollView: {

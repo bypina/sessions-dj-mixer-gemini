@@ -93,9 +93,9 @@ export default function TempoTicker({ tempo, playbackState }: TempoTickerProps) 
       <Text style={[styles.bpmText, !isPlaying && styles.bpmTextInactive]}>
         {Math.round(tempo)} BPM
       </Text>
-      {isPlaying && (
-        <Text style={styles.beatLabel}>● BEAT</Text>
-      )}
+      <Text style={[styles.beatLabel, !isPlaying && styles.beatLabelHidden]}>
+        ● BEAT
+      </Text>
     </View>
   );
 }
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
+    minHeight: 56,
   },
   tickerContainer: {
     width: 32,
@@ -112,6 +113,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    overflow: 'hidden',
   },
   beatCircle: {
     width: 12,
@@ -144,5 +146,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
     letterSpacing: 1.5,
     opacity: 0.7,
+  },
+  beatLabelHidden: {
+    opacity: 0,
   },
 });
